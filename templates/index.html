@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Demo Recommender Systems</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 16px; max-width: 980px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    label { font-size: 14px; }
+    input, select { padding: 8px; border: 1px solid #ccc; border-radius: 8px; }
+    button { padding: 10px 14px; border: 0; border-radius: 10px; cursor: pointer; }
+    .err { color: #b00020; margin-top: 10px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; font-size: 14px; }
+    th { background: #f6f6f6; text-align: left; }
+    .hint { color: #666; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+
+<body>
+  <h2>Demo Recommender Systems</h2>
+
+  <div class="card">
+    <form method="POST">
+      <div class="row">
+        <label>Loại khách:</label>
+        <select name="mode">
+          <option value="guest" {% if not is_registered %}selected{% endif %}>Guest (Top rating products)</option>
+          <option value="registered" {% if is_registered %}selected{% endif %}>Registered (User-based CF)</option>
+        </select>
+
+        <label>User ID:</label>
+        <select name="user_id">
+        <option value="">-- Chọn User ID --</option>
+        {% for uid in user_ids %}
+            <option value="{{ uid }}" {% if uid == user_id %}selected{% endif %}>{{ uid }}</option>
+        {% endfor %}
+        </select>
+
+
+        <label>K:</label>
+        <input name="k" type="number" min="1" max="50" value="{{ k }}" />
+
+        <button type="submit">Recommend</button>
+      </div>
+
+      <div class="hint">
+        - Guest: không cần user_id. <br/>
+        - Registered: cần user_id có trong reviews.csv. <br/>
+        - Nếu user chưa có review, hệ thống fallback về Top rating products.
+      </div>
+    </form>
+
+    {% if error %}
+      <div class="err">{{ error }}</div>
+    {% endif %}
+
+    {% if rows and columns %}
+      <table>
+        <thead>
+          <tr>
+            {% for c in columns %}
+              <th>{{ c }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              {% for c in columns %}
+                <td>{{ r[c] }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+</body>
+</html>
